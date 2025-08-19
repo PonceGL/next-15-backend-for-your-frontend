@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -12,6 +13,14 @@ export default function Home() {
         height={38}
         priority
       />
+      <nav className="w-full p-5 flex justify-start items-center gap-4">
+        <Link href="/about" className="p-2 hover:text-blue-500">
+          About
+        </Link>
+        <Link href="/contact" className="p-2 hover:text-blue-500">
+          Contact
+        </Link>
+      </nav>
     </main>
   );
 }
