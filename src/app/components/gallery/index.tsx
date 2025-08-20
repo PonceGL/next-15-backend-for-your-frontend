@@ -1,85 +1,40 @@
 import Image from "next/image";
+import { CharacterResponse } from "../../types/character";
+import { Suspense, use } from "react";
+import { Spinner } from "@/components";
 
-type Images = {
-  src: string;
-  alt: string;
+type Result = {
+  data: CharacterResponse;
+  status: number;
 };
 
-const IMAGES: Images[] = [
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image.jpg",
-    alt: "",
-  },
+type Props = {
+  response: Promise<Response>;
+};
 
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-1.jpg",
-    alt: "",
-  },
+export function Gallery({ response }: Props) {
+  const data = use(response);
+  const characters: Result = use(data.json());
 
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-2.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-3.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-4.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-5.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-6.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-7.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-8.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-9.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-10.jpg",
-    alt: "",
-  },
-
-  {
-    src: "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-11.jpg",
-    alt: "",
-  },
-];
-
-export function Gallery() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {IMAGES.map(({ src, alt }) => (
-        <Image
-          key={src}
-          className="rounded-lg relative"
-          src={src}
-          alt={alt}
-          width={300}
-          height={200}
-        />
-      ))}
-    </div>
+    <Suspense fallback={<Spinner />}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {Array.isArray(characters?.data?.results) &&
+          characters?.data?.results.map(({ id, image, name }) => (
+            <figure key={id} className="max-w-lg">
+              <Image
+                className="h-auto max-w-full rounded-lg"
+                src={image}
+                alt={name}
+                width={300}
+                height={200}
+              />
+              <figcaption className="max-w-lg text-3xl font-semibold leading-loose text-blue-700">
+                {name}
+              </figcaption>
+            </figure>
+          ))}
+      </div>
+    </Suspense>
   );
 }

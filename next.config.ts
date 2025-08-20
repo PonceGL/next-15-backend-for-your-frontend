@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       new URL("https://flowbite.com/**"),
       new URL("https://flowbite.s3.amazonaws.com/**"),
+      new URL("https://rickandmortyapi.com/**"),
     ],
   },
 };
