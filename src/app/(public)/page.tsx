@@ -2,7 +2,9 @@ import { Gallery, Jumbotron, Spinner } from "@/components";
 import { Suspense } from "react";
 
 export default async function Home() {
-  const dataPromise = fetch("http://localhost:3000/api/character");
+  const dataPromise = fetch("http://localhost:3000/api/character", {
+    cache: "force-cache",
+  });
   return (
     <main className="w-full p-5 flex flex-col gap-5">
       <div className="w-full flex justify-center items-center">

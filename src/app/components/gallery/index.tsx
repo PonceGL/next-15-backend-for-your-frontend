@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CharacterResponse } from "../../types/character";
 import { Suspense, use } from "react";
 import { Spinner } from "@/components";
@@ -21,18 +22,20 @@ export function Gallery({ response }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {Array.isArray(characters?.data?.results) &&
           characters?.data?.results.map(({ id, image, name }) => (
-            <figure key={id} className="max-w-lg">
-              <Image
-                className="h-auto max-w-full rounded-lg"
-                src={image}
-                alt={name}
-                width={300}
-                height={200}
-              />
-              <figcaption className="max-w-lg text-3xl font-semibold leading-loose text-blue-700">
-                {name}
-              </figcaption>
-            </figure>
+            <Link key={id} href={`/character/${id}`} className="block">
+              <figure className="max-w-lg transition-transform hover:scale-105 cursor-pointer">
+                <Image
+                  className="h-auto max-w-full rounded-lg"
+                  src={image}
+                  alt={name}
+                  width={300}
+                  height={200}
+                />
+                <figcaption className="max-w-lg text-3xl font-semibold leading-loose text-blue-700">
+                  {name}
+                </figcaption>
+              </figure>
+            </Link>
           ))}
       </div>
     </Suspense>
