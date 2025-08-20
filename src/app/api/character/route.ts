@@ -1,27 +1,23 @@
-import { CharacterResponse } from "../../types/character";
+import { NextRequest } from "next/server";
+import { CharacterService } from "./character.service";
+import { ResponseService } from "../common/response.service";
 
-async function fetchData() {
+export async function GET(request: NextRequest) {
   try {
-    const response = await fetch("https://rickandmortyapi.com/api/character");
-    if (!response.ok) {
-      return new Response(`HTTP error! status: ${response.status}`, {
-        status: 404,
-      });
-    }
-    const data: CharacterResponse = await response.json();
-    return Response.json({
-      data,
-      status: 200,
-    });
-  } catch (error) {
-    console.log("====================================");
-    console.error("Error fetching data:", error);
-    console.log("====================================");
-    return new Response("Error fetching data:", { status: 500 }); // Handle network errors or parsing issues
-  }
-}
+    const characterService = new CharacterService();
+    const data = await characterService.getAllCharacters();
 
-export async function GET() {
-  const result = await fetchData();
-  return result;
+    return ResponseService.success(data, "Characters fetched successfully");
+  } catch (error) {
+    console.error("API Error:", error);
+
+    if (error instanceof Error && error.message.includes("HTTP error!")) {
+      const statusMatch = error.message.match(/status: (\d+)/);
+      const status = statusMatch ? parseInt(statusMatch[1]) : 500;
+
+      return ResponseService.externalApiError(status, error.message);
+    }
+
+    return ResponseService.internalError();
+  }
 }
