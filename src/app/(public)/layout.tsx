@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
-import "./globals.css";
-import { Footer, Header } from "@/components";
+import "../globals.css";
+import { Footer, Header } from "@/components/public";
 
 const roboto = Roboto({
   weight: "400",

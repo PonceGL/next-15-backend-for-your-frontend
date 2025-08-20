@@ -20,6 +20,9 @@ export default function Home() {
         <Link href="/contact" className="p-2 hover:text-blue-500">
           Contact
         </Link>
+        <Link href="/admin" className="p-2 hover:text-blue-500">
+          Admin
+        </Link>
       </nav>
     </main>
   );
