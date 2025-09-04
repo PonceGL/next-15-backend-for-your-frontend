@@ -64,7 +64,7 @@ export function Header() {
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="p-2 hover:text-blue-500">
+                <Link href="/login" className="p-2 hover:text-blue-500">
                   Admin
                 </Link>
               </li>

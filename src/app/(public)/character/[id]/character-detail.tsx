@@ -2,25 +2,12 @@ import { Character } from "@/types";
 import Image from "next/image";
 
 interface CharacterDetailProps {
-  id: number;
+  character: Character;
 }
 
-async function getCharacter(id: number): Promise<Character> {
-  const response = await fetch(`http://localhost:3000/api/character/${id}`, {
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch character: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.data;
-}
-
-export default async function CharacterDetail({ id }: CharacterDetailProps) {
-  const character = await getCharacter(id);
-
+export default async function CharacterDetail({
+  character,
+}: CharacterDetailProps) {
   return (
     <div className="w-full max-w-4xl">
       <div className="flex flex-col md:flex-row">
