@@ -8,7 +8,7 @@ export function Header() {
       <nav className="bg-white border-gray-200 dark:bg-gray-900">
         <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-5">
           <Link
-            href="/admin"
+            href="/dashboard"
             className="flex items-center space-x-3 rtl:space-x-reverse"
           >
             <Image
@@ -22,12 +22,7 @@ export function Header() {
               Flowbite
             </span>
           </Link>
-          <button
-            onClick={logout}
-            className="inline-flex justify-center items-center py-3 px-5 text-base font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
-          >
-            Cerrar sesión
-          </button>
+
           <div className="flex items-center md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse">
             <button
               type="button"
@@ -131,6 +126,23 @@ export function Header() {
                 >
                   Got To Web Site
                 </Link>
+              </li>
+              <li>
+                <Link
+                  href="/properties"
+                  className="block py-2 px-3 text-white bg-blue-700 rounded-sm md:bg-transparent md:text-blue-700 md:p-0 md:dark:text-blue-500"
+                  aria-current="page"
+                >
+                  Propiedades
+                </Link>
+              </li>
+              <li>
+                <button
+                  onClick={logout}
+                  className="inline-flex justify-center items-center py-3 px-5 text-base font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
+                >
+                  Cerrar sesión
+                </button>
               </li>
             </ul>
           </div>
