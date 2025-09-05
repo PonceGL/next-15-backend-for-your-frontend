@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
-import "../globals.css";
 import { Footer, Header } from "@/components/admin";
 import { getUser } from "@/lib/dal";
-
-const roboto = Roboto({
-  weight: "400",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Private App",
@@ -26,14 +19,10 @@ export default async function AdminLayout({
   console.log("user: ", user);
   console.log("====================================");
   return (
-    <html lang="es">
-      <body
-        className={`${roboto.className} antialiased bg-blue-950 text-white`}
-      >
-        <Header />
-        {children}
-        <Footer />
-      </body>
-    </html>
+    <>
+      <Header />
+      {children}
+      <Footer />
+    </>
   );
 }
