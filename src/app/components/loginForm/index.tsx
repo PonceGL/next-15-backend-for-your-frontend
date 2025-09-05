@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { FORM_FIELDS, signup } from "@/actions/auth";
+import { signup } from "@/actions/auth";
+import { FORM_FIELDS } from "@/lib/constants";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signup, undefined);
