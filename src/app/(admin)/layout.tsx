@@ -13,14 +13,9 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }>) {
   const user = await getUser();
-
-  console.log("====================================");
-  console.log("AdminLayout");
-  console.log("user: ", user);
-  console.log("====================================");
   return (
     <>
-      <Header />
+      <Header user={user} />
       {children}
       <Footer />
     </>

@@ -9,17 +9,12 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }>) {
   const user = await getUser();
-
-  console.log("====================================");
-  console.log("PublicLayout");
-  console.log("user: ", user);
-  console.log("====================================");
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
   return (
     <>
       {gaId && <GoogleAnalytics gaId={gaId} />}
-      <Header />
+      <Header user={user} />
       {children}
       <Footer />
     </>

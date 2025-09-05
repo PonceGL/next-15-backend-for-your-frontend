@@ -1,7 +1,13 @@
+import { ProfileMenu } from "@/components/profileMenu";
+import { User } from "@/types/auth";
 import Image from "next/image";
 import Link from "next/link";
 
-export function Header() {
+interface Props {
+  user: User | null;
+}
+
+export function Header({ user }: Props) {
   return (
     <header className="w-full">
       <nav className="bg-white border-gray-200 dark:bg-gray-900">
@@ -68,6 +74,12 @@ export function Header() {
                   Admin
                 </Link>
               </li>
+
+              {user && (
+                <li>
+                  <ProfileMenu user={user} />
+                </li>
+              )}
             </ul>
           </div>
         </div>

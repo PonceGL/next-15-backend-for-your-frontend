@@ -1,5 +1,7 @@
 import { Metadata } from "next";
 import { LoginForm } from "@/components/loginForm";
+import { verifySession } from "@/lib/dal";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Página de inicio de sesión",
@@ -7,12 +9,18 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage() {
-  return (
-    <main className="w-full p-5">
-      <h1 className="font-bold text-2xl">Login Page</h1>
-      <section>
-        <LoginForm />
-      </section>
-    </main>
-  );
+  const session = await verifySession();
+
+  if (session) {
+    redirect("/dashboard");
+  } else {
+    return (
+      <main className="w-full p-5">
+        <h1 className="font-bold text-2xl">Login Page</h1>
+        <section>
+          <LoginForm />
+        </section>
+      </main>
+    );
+  }
 }

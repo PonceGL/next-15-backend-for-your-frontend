@@ -9,7 +9,7 @@ import { User } from "@/types/auth";
 export const verifySession = cache(async () => {
   const cookie = (await cookies()).get("session")?.value;
   if (!cookie) {
-    redirect("/login");
+    return;
   }
   const session = await decrypt(cookie);
 
@@ -27,7 +27,7 @@ export const getUser = cache(async () => {
   const user: User = {
     id: session.userId as string,
     name: "Ponce",
-    email: "pode@dev.com",
+    email: "poce@dev.com",
     rol: "admin",
   };
 
