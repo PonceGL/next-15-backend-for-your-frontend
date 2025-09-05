@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CharacterResponse } from "../../types/character";
 import { Suspense, use } from "react";
-import { Spinner } from "@/components";
+import { Spinner } from "@/components/index";
 
 type Result = {
   data: CharacterResponse;

@@ -1,8 +1,8 @@
 import { Metadata, ResolvingMetadata } from "next";
 import { Suspense } from "react";
-import { Spinner } from "@/components";
+import { Spinner } from "@/components/index";
 import CharacterDetail from "./character-detail";
-import { Character } from "@/types";
+import { Character } from "@/types/character";
 
 interface CharacterPageProps {
   params: Promise<{ id: string }>;

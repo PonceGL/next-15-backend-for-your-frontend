@@ -1,4 +1,4 @@
-import { Gallery, Jumbotron, Spinner } from "@/components";
+import { Gallery, Jumbotron, Spinner } from "@/components/index";
 import { Suspense } from "react";
 import { EventButton } from "../components/EventButton";
 
