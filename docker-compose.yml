@@ -22,6 +22,7 @@ services:
 
   n8n:
     image: docker.n8n.io/n8nio/n8n
+    user: "1000:1000"
     restart: always
     environment:
       - DB_TYPE=postgresdb
@@ -34,6 +35,7 @@ services:
       - TZ=${TZ}
       - NODE_TLS_REJECT_UNAUTHORIZED=0
       - N8N_EMAIL_FOOTER_DISABLED=true
+      - N8N_WORKFLOWS_SAVE_TO_FILE=true
     ports:
       - "5678:5678"
     links:
@@ -41,6 +43,7 @@ services:
       - mongo
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./n8n-workflows:/home/node/n8n/workflows
     depends_on:
       postgres:
         condition: service_healthy
