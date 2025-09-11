@@ -1,56 +1,106 @@
 import { dbConnect } from "@/lib/mongodb";
 import { IProperty, Property } from "./property.entity";
-import { createPropertyDto, CreatePropertyDto, UpdatePropertyDto } from "./dtos/property.dto";
+import {
+  createPropertyDto,
+  CreatePropertyDto,
+  updatePropertyDto,
+  UpdatePropertyDto,
+} from "./dtos/property.dto";
 
 class PropertyService {
   public async getAll(): Promise<IProperty[]> {
-    await dbConnect();
-    // El código aquí sigue funcionando igual
-    const properties = await Property.find({})
-      .populate("images")
-      .populate("mainImage");
+    try {
+      await dbConnect();
+      const properties = await Property.find({})
+        .populate("images")
+        .populate("mainImage");
 
-    if (!properties) {
-      throw new Error("No se encontraron propiedades.");
+      if (!properties) {
+        throw new Error("No se encontraron propiedades.");
+      }
+      return properties;
+    } catch (error) {
+      throw new Error(
+        "Error al obtener todas las propiedades: " + (error as Error).message
+      );
     }
-    return properties;
   }
 
-  async getById(id: string) {
-    await dbConnect();
-    const property = await Property.findById(id)
-      .populate("images")
-      .populate("mainImage");
-    if (!property) {
-      throw new Error("Propiedad no encontrado.");
+  async getById(id: string): Promise<IProperty> {
+    try {
+      await dbConnect();
+      const property = await Property.findById(id)
+        .populate("images")
+        .populate("mainImage");
+      if (!property) {
+        throw new Error("Propiedad no encontrado.");
+      }
+      return property;
+    } catch (error) {
+      throw new Error(
+        "Error al obtener la propiedad por ID: " + (error as Error).message
+      );
     }
-    return property;
+  }
+
+  public async getBySlug(slug: string): Promise<IProperty | null> {
+    try {
+      await dbConnect();
+      const property = await Property.findOne({ slug: slug }) // Búsqueda por el campo 'slug'
+        .populate("images")
+        .populate("mainImage")
+        .exec();
+      return property;
+    } catch (error) {
+      throw new Error(
+        "Error al obtener la propiedad por slug: " + (error as Error).message
+      );
+    }
   }
 
   /**
    * Crea un nuevo producto validando los datos con el DTO.
    */
   public async create(propertyData: CreatePropertyDto): Promise<IProperty> {
-    // 2. Validamos los datos de entrada con Zod.
-    // Si la validación falla, Zod arrojará un error que será capturado por el controller.
-    createPropertyDto.parse(propertyData);
-
-    await dbConnect();
-
-    // Aquí podrías añadir lógica extra, como verificar que los IDs de las imágenes existen.
-
-    const newProperty = await Property.create(propertyData);
-    return newProperty;
+    try {
+      // 2. Validamos los datos de entrada con Zod.
+      // Si la validación falla, Zod arrojará un error que será capturado por el controller.
+      createPropertyDto.parse(propertyData);
+      await dbConnect();
+      const newProperty = await Property.create(propertyData);
+      return newProperty;
+    } catch (error) {
+      throw new Error(
+        "Error al crear la propiedad: " + (error as Error).message
+      );
+    }
   }
 
   async update(id: string, data: UpdatePropertyDto) {
-    const property = await this.getById(id); // TODO
-    return { ...property, ...data };
+    updatePropertyDto.parse(data);
+    const property = await this.getById(id);
+    try {
+      await dbConnect();
+      await property.updateOne(data, { new: true, runValidators: true });
+      return { ...property, ...data };
+    } catch (error) {
+      throw new Error(
+        "Error al actualizar la propiedad: " + (error as Error).message
+      );
+    }
   }
 
   async delete(id: string) {
-    const property = await this.getById(id); // TODO
-    return property;
+    const property = await this.getById(id);
+    try {
+      await dbConnect();
+      await property.deleteOne();
+      return { message: "Propiedad eliminada correctamente." };
+    } catch (error) {
+      throw new Error(
+        "Error al eliminar la propiedad: " + (error as Error).message
+      );
+    }
   }
 }
 

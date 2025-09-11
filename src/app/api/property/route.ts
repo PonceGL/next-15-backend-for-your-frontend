@@ -20,11 +20,14 @@ export async function GET(request: Request) {
       const statusMatch = error.message.match(/status: (\d+)/);
       const status = statusMatch ? parseInt(statusMatch[1]) : 500;
 
-      return NextResponse.json({ message: error.message }, { status: status });
+      return NextResponse.json(
+        { success: false, message: error.message, data: null },
+        { status: status }
+      );
     }
 
     return NextResponse.json(
-      { message: "Internal Server Error" },
+      { success: false, message: "Internal Server Error", data: null },
       { status: 500 }
     );
   }
@@ -40,11 +43,19 @@ export async function POST(request: Request) {
     if (error instanceof ZodError) {
       // Devolvemos una respuesta 400 (Bad Request) con los detalles del error.
       return NextResponse.json(
-        { message: 'Datos de entrada inválidos', errors: error?.issues },
+        {
+          success: false,
+          message: "Datos de entrada inválidos",
+          errors: error?.issues,
+          data: null,
+        },
         { status: 400 }
       );
     }
     // Para otros tipos de errores, devolvemos un 500 (Internal Server Error).
-    return NextResponse.json({ message: (error as Error).message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, message: (error as Error).message, data: null },
+      { status: 500 }
+    );
   }
 }

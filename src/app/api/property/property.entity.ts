@@ -1,8 +1,10 @@
 import mongoose, { Document, Model, Types } from "mongoose";
 import { IImage } from "../image/image.entity";
+import "../image/image.entity";
 
 export interface IProperty extends Document {
   name: string;
+  slug: string;
   price: number;
   description?: string;
   typeOfProperty: "casa" | "departamento" | "terreno" | "otro";
@@ -19,6 +21,13 @@ const PropertySchema = new mongoose.Schema<IProperty>(
       required: [true, "El nombre es obligatorio."],
       trim: true,
       maxlength: [40, "El nombre no puede tener más de 40 caracteres."],
+    },
+    slug: {
+      type: String,
+      required: true,
+      unique: true, // <--- MUY IMPORTANTE
+      lowercase: true,
+      index: true, // Ayuda a que las búsquedas por slug sean más rápidas
     },
     price: {
       type: Number,
@@ -61,4 +70,26 @@ const PropertySchema = new mongoose.Schema<IProperty>(
   }
 );
 
-export const Property: Model<IProperty> = mongoose.models.Property || mongoose.model<IProperty>('Property', PropertySchema);
+// ... (definición del ProductSchema)
+
+// Middleware que se ejecuta ANTES de guardar un documento
+PropertySchema.pre<IProperty>("validate", function (next) {
+  // 'this' se refiere al documento que está a punto de ser guardado
+
+  // Solo genera el slug si el nombre ha cambiado (o es un nuevo producto)
+  if (!this.isModified("name")) {
+    return next(); // Si el nombre no cambió, no hagas nada y continúa
+  }
+
+  // Genera el slug a partir del nombre
+  this.slug = this.name
+    .toLowerCase() // 1. Convertir a minúsculas
+    .replace(/ /g, "-") // 2. Reemplazar espacios con guiones
+    .replace(/[^\w-]+/g, ""); // 3. Eliminar todos los caracteres no alfanuméricos (excepto guiones)
+
+  next(); // Continúa con el proceso de guardado
+});
+
+export const Property: Model<IProperty> =
+  mongoose.models.Property ||
+  mongoose.model<IProperty>("Property", PropertySchema);
