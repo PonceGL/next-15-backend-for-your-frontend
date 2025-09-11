@@ -1,6 +1,7 @@
 import mongoose, { Document, Model, Types } from "mongoose";
 import { IImage } from "../image/image.entity";
 import "../image/image.entity";
+import slugify from "slugify";
 
 export interface IProperty extends Document {
   name: string;
@@ -82,10 +83,23 @@ PropertySchema.pre<IProperty>("validate", function (next) {
   }
 
   // Genera el slug a partir del nombre
-  this.slug = this.name
-    .toLowerCase() // 1. Convertir a minúsculas
-    .replace(/ /g, "-") // 2. Reemplazar espacios con guiones
-    .replace(/[^\w-]+/g, ""); // 3. Eliminar todos los caracteres no alfanuméricos (excepto guiones)
+  this.slug = slugify(this.name, {
+    lower: true, // Asegura que todo sea en minúsculas
+    strict: true, // Elimina cualquier caracter sobrante no permitido
+    locale: "es", // Opcional: optimiza para reglas del español
+  });
+  //Nativo, sin librerías externas
+  // this.slug = this.name
+  //   // 1. Separa los caracteres base de los acentos (ej. 'á' se convierte en 'a' + ´)
+  //   .normalize("NFD")
+  //   // 2. Elimina los acentos y diacríticos usando un regex de su rango Unicode
+  //   .replace(/[\u0300-\u036f]/g, "")
+  //   // 3. Reemplaza la 'ñ' específicamente (normalize no la maneja como queremos)
+  //   .replace(/ñ/g, "n")
+  //   // 4. El resto de la lógica que ya teníamos
+  //   .toLowerCase()
+  //   .replace(/\s+/g, "-")
+  //   .replace(/[^\w-]+/g, "");
 
   next(); // Continúa con el proceso de guardado
 });

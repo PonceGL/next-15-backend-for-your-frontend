@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { propertyService } from "../../property.services";
-import { date, ZodError } from "zod";
+import { ZodError } from "zod";
 
 interface Params {
   params: { slug: string };
@@ -12,12 +12,19 @@ export async function GET(request: Request, { params }: Params) {
 
     if (!property) {
       return NextResponse.json(
-        { success: true, message: "Propiedad no encontrada", data: null },
+        { success: false, message: "Propiedad no encontrada", data: null },
         { status: 404 }
       );
     }
 
-    return NextResponse.json(property, { status: 200 });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Propiedad obtenida exitosamente",
+        data: property,
+      },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("API Error:", error);
     if (error instanceof ZodError) {

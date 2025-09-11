@@ -81,8 +81,9 @@ class PropertyService {
     const property = await this.getById(id);
     try {
       await dbConnect();
-      await property.updateOne(data, { new: true, runValidators: true });
-      return { ...property, ...data };
+      Object.assign(property, data);
+      await property.save();
+      return await this.getById(id);
     } catch (error) {
       throw new Error(
         "Error al actualizar la propiedad: " + (error as Error).message
