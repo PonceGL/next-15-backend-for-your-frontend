@@ -1,4 +1,4 @@
-import { Character } from "@/types";
+import { Character } from "@/types/character";
 import Image from "next/image";
 
 interface CharacterDetailProps {
