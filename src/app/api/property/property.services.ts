@@ -6,56 +6,50 @@ import {
   updatePropertyDto,
   UpdatePropertyDto,
 } from "./dtos/property.dto";
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from "@/lib/httpErrors";
 
 class PropertyService {
   public async getAll(): Promise<IProperty[]> {
-    try {
-      await dbConnect();
-      const properties = await Property.find({})
-        .populate("images")
-        .populate("mainImage");
+    await dbConnect();
+    const properties = await Property.find({})
+      .populate("images")
+      .populate("mainImage")
+      .lean()
+      .exec();
 
-      if (!properties) {
-        throw new Error("No se encontraron propiedades.");
-      }
-      return properties;
-    } catch (error) {
-      throw new Error(
-        "Error al obtener todas las propiedades: " + (error as Error).message
-      );
+    if (!properties) {
+      throw new NotFoundException("No se encontraron propiedades.");
     }
+    return properties;
   }
 
   async getById(id: string): Promise<IProperty> {
-    try {
-      await dbConnect();
-      const property = await Property.findById(id)
-        .populate("images")
-        .populate("mainImage");
-      if (!property) {
-        throw new Error("Propiedad no encontrado.");
-      }
-      return property;
-    } catch (error) {
-      throw new Error(
-        "Error al obtener la propiedad por ID: " + (error as Error).message
-      );
+    await dbConnect();
+    const property = await Property.findById(id)
+      .populate("images")
+      .populate("mainImage")
+      .lean()
+      .exec();
+    if (!property) {
+      throw new NotFoundException("Propiedad no encontrada con ese ID.");
     }
+    return property;
   }
 
   public async getBySlug(slug: string): Promise<IProperty | null> {
-    try {
-      await dbConnect();
-      const property = await Property.findOne({ slug: slug }) // Búsqueda por el campo 'slug'
-        .populate("images")
-        .populate("mainImage")
-        .exec();
-      return property;
-    } catch (error) {
-      throw new Error(
-        "Error al obtener la propiedad por slug: " + (error as Error).message
-      );
+    await dbConnect();
+    const property = await Property.findOne({ slug: slug }) // Búsqueda por el campo 'slug'
+      .populate("images")
+      .populate("mainImage")
+      .lean()
+      .exec();
+    if (!property) {
+      throw new NotFoundException("Propiedad no encontrada con ese slug.");
     }
+    return property;
   }
 
   /**
@@ -70,7 +64,7 @@ class PropertyService {
       const newProperty = await Property.create(propertyData);
       return newProperty;
     } catch (error) {
-      throw new Error(
+      throw new InternalServerErrorException(
         "Error al crear la propiedad: " + (error as Error).message
       );
     }
@@ -79,16 +73,10 @@ class PropertyService {
   async update(id: string, data: UpdatePropertyDto) {
     updatePropertyDto.parse(data);
     const property = await this.getById(id);
-    try {
-      await dbConnect();
-      Object.assign(property, data);
-      await property.save();
-      return await this.getById(id);
-    } catch (error) {
-      throw new Error(
-        "Error al actualizar la propiedad: " + (error as Error).message
-      );
-    }
+    await dbConnect();
+    Object.assign(property, data);
+    await property.save();
+    return (await this.getById(id)).toObject();
   }
 
   async delete(id: string) {
@@ -98,7 +86,7 @@ class PropertyService {
       await property.deleteOne();
       return { message: "Propiedad eliminada correctamente." };
     } catch (error) {
-      throw new Error(
+      throw new InternalServerErrorException(
         "Error al eliminar la propiedad: " + (error as Error).message
       );
     }

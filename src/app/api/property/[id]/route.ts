@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
-import { propertyService } from '../property.services';
+import { NextResponse } from "next/server";
+import { propertyService } from "../property.services";
 import { ZodError } from "zod";
+import { NotFoundException } from "@/lib/httpErrors";
 
 interface Params {
   params: { id: string };
@@ -10,13 +11,6 @@ interface Params {
 export async function GET(request: Request, { params }: Params) {
   try {
     const property = await propertyService.getById(params.id);
-
-    if (!property) {
-      return NextResponse.json(
-        { success: false, message: "Propiedad no encontrada", data: null },
-        { status: 404 }
-      );
-    }
 
     return NextResponse.json(
       {
@@ -28,6 +22,14 @@ export async function GET(request: Request, { params }: Params) {
     );
   } catch (error) {
     console.error("API Error:", error);
+
+    if (error instanceof NotFoundException) {
+      return NextResponse.json(
+        { success: false, message: error.message, data: null },
+        { status: error.statusCode }
+      );
+    }
+
     if (error instanceof ZodError) {
       return NextResponse.json(
         {
@@ -61,11 +63,18 @@ export async function PATCH(request: Request, { params }: Params) {
     );
   } catch (error) {
     console.error("API Error:", error);
+    if (error instanceof NotFoundException) {
+      return NextResponse.json(
+        { success: false, message: error.message, data: null },
+        { status: error.statusCode }
+      );
+    }
+
     if (error instanceof ZodError) {
       return NextResponse.json(
         {
           success: false,
-          message: "Datos de entrada inválidos",
+          message: "La propiedad no es válida",
           errors: error?.issues,
           data: null,
         },
@@ -93,11 +102,18 @@ export async function DELETE(request: Request, { params }: Params) {
     );
   } catch (error) {
     console.error("API Error:", error);
+    if (error instanceof NotFoundException) {
+      return NextResponse.json(
+        { success: false, message: error.message, data: null },
+        { status: error.statusCode }
+      );
+    }
+
     if (error instanceof ZodError) {
       return NextResponse.json(
         {
           success: false,
-          message: "Datos de entrada inválidos",
+          message: "Datos no válidos",
           errors: error?.issues,
           data: null,
         },

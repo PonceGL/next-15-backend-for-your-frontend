@@ -30,7 +30,7 @@ export const createPropertyDto = z.object({
   mainImage: z.string({
     error: "La imagen principal es requerida.",
   }),
-});
+}).strict(); // .strict() asegura que no haya campos adicionales
 
 // Inferimos el tipo de TypeScript a partir del schema de Zod
 export type CreatePropertyDto = z.infer<typeof createPropertyDto>;
