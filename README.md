@@ -21,7 +21,7 @@ Una aplicación web moderna desarrollada con Next.js 15 que incluye autenticaci�
 2. **Configurar variables de entorno**:
    ```bash
    # Crear archivo .env con las variables necesarias
-   # Ver sección "Variables de Entorno" más abajo
+   # Ver sección **Variables de Entorno** más abajo
    ```
 
 3. **Instalar dependencias**:
