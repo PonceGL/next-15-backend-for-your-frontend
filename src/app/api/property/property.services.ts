@@ -30,9 +30,7 @@ class PropertyService {
     await dbConnect();
     const property = await Property.findById(id)
       .populate("images")
-      .populate("mainImage")
-      .lean()
-      .exec();
+      .populate("mainImage");
     if (!property) {
       throw new NotFoundException("Propiedad no encontrada con ese ID.");
     }
@@ -43,9 +41,7 @@ class PropertyService {
     await dbConnect();
     const property = await Property.findOne({ slug: slug }) // Búsqueda por el campo 'slug'
       .populate("images")
-      .populate("mainImage")
-      .lean()
-      .exec();
+      .populate("mainImage");
     if (!property) {
       throw new NotFoundException("Propiedad no encontrada con ese slug.");
     }
@@ -80,8 +76,8 @@ class PropertyService {
   }
 
   async delete(id: string) {
-    const property = await this.getById(id);
     try {
+      const property = await this.getById(id);
       await dbConnect();
       await property.deleteOne();
       return { message: "Propiedad eliminada correctamente." };

@@ -1,0 +1,503 @@
+{
+  "name": "My First workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c9de941-9623-4ff4-99c8-f1e7ffc0e4b3",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@company",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "a304f325-5865-4ecb-bcfd-14aad783835c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Analyze the message and determine whether the user is asking a question, requesting help, expressing gratitude, or simply providing feedback, and return the response with one of these options: thanks, help, question, negativeComment.",
+              "role": "model"
+            },
+            {
+              "content": "={{ $('Filter').item.json.body.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ],
+      "id": "3ffddcdf-91c5-4204-b377-0e530d401ce9",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "sIWzGurHo1EdIFW2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "ponce@n8n.com",
+        "toEmail": "poncedev2023@gmail.com",
+        "subject": "Mensaje recibido",
+        "emailFormat": "text",
+        "text": "={{(()=>{\n  const userName =$('Webhook').item.json.body.name;\n  const contactUsBefore = $('Webhook').item.json.body.email == $('Find documents').item.json.email;\n  const typeMessage = $json.content.parts[0].text\n  const userMessage = $('Webhook').item.json.body.message\n  const defaultAnswer = \"En un momento nos pondremos en contacto con usted para brindarle toda la información, mientras tanto puede darme algún número de teléfono, prefiere que lo contacte por WhatsApp o uno de los otros lo llame directamente\"\n\n    let result = \"\";\n    switch (typeMessage) {\n      case \"thanks\":\n        result = \"Muchas gracias por tu mensaje. Trabajamos diariamente para brindar el mejor servicio.\";\n        break;\n      case \"help\":\n        result = \"¿En qué puedo ayudarle?\";\n        break;\n      case \"question\":\n        result = `En relación con su pregunta: \"${userMessage}\". ${defaultAnswer}`;\n        break;\n      case \"negativeComment\":\n        result = \"Lamentamos que su experiencia no haya sido agradable.\";\n        break;\n      default:\n        result = \"Lo sentimos, no entendimos su mensaje, si gusta proporcionarnos su número de teléfono y nos pondremos en contacto con usted lo antes posible\";\n        break;\n    }\n\n  const greetting= contactUsBefore ? `Gracias por escribirnos de nuevo ${userName}` : `Hola ${userName}!, Recibimos su mensaje`;\n\n  return `${greetting}\n\n\n${result}\n`;\n})()}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1184,
+        32
+      ],
+      "id": "7f197f2c-54b4-4a66-bb50-797676e8a735",
+      "name": "Send email",
+      "webhookId": "097b17f7-97ef-46a3-ad50-ee68668bb61f",
+      "credentials": {
+        "smtp": {
+          "id": "WAm0Hfl7PBRccd4E",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "contacts",
+        "fields": "=name,email,first_contact_date",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        976
+      ],
+      "id": "35125452-32b3-4560-9144-64fb2b02cde0",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "bsQRvt09FWVOTjaj",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "contacts",
+        "options": {},
+        "query": "={ \"email\": \"{{ $json.body.email }}\" }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        224
+      ],
+      "id": "2d5782f2-b7fa-48f7-a741-d064e840ece3",
+      "name": "Find documents",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "bsQRvt09FWVOTjaj",
+          "name": "MongoDB account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb7d6fb9-38a7-48f2-b017-b350b1cbd769",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "={{ $('Webhook').item.json.body.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        480
+      ],
+      "id": "9fbbe57c-45b5-4b90-908e-fa173bc7b0ab",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6814e4a7-1fd5-453a-a543-9b1fc2044677",
+              "name": "name",
+              "value": "={{ $('Filter').item.json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b579c6e7-6794-4d87-9ac3-6dfe68d62bc8",
+              "name": "email",
+              "value": "={{ $('Filter').item.json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "d934e5d8-a3b3-4121-8030-0586953688b7",
+              "name": "message",
+              "value": "={{ $('Filter').item.json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "053e86d1-bcf9-4f2e-bd53-f5416a85255c",
+              "name": "first_contact_date",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        128,
+        736
+      ],
+      "id": "1e9f39f2-d766-452b-81e2-731bd332d4b4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "02993f59-624b-4255-9b41-9ce9aac92033",
+      "name": "Webhook",
+      "webhookId": "deadfa9f-4b40-4c71-9996-d95a4ffa57b5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content.parts[0].text }}",
+                    "rightValue": "thanks",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "726cd569-4a8c-4122-a362-550959dfe415"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "thanks"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "407d83c8-6a84-44b9-9d7b-adeb9742f668",
+                    "leftValue": "={{ $json.content.parts[0].text }}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9d618af3-e3cb-4414-8fc6-ea60faaeed82",
+                    "leftValue": "={{ $json.content.parts[0].text }}",
+                    "rightValue": "question",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "question"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3e84860e-29ae-4f13-a062-9ca35b4000cd",
+                    "leftValue": "={{ $json.content.parts[0].text }}",
+                    "rightValue": "negativeComment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "negativeComment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        816,
+        16
+      ],
+      "id": "015c26ba-6df1-44de-bd61-80dfc1c9d753",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ab47865-9c72-4b4e-a19d-2a58bf2811d4",
+              "name": "version",
+              "value": "1.0",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        -192
+      ],
+      "id": "bf66a589-0239-4fd3-a214-8ea6bb08cd69",
+      "name": "Variables"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Find documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d63871c8-336c-49d7-a47b-05126a959ce9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "583d0d89e59c44c6dd433d069ff8da74e73886408efcec2c2c26ccbc83665959"
+  },
+  "id": "rQlk3lwc9cXktHy7",
+  "tags": []
+}
